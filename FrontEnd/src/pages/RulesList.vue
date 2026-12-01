@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useUserStore } from "@/stores/user";
+import { API_URL } from "@/api";
 import { ref } from "vue";
 import { useRoute } from "vue-router";
 
@@ -9,7 +10,7 @@ const userStore = useUserStore();
 const error = ref(null);
 const rules = ref([]);
 
-fetch(`${window.location.protocol}//${window.location.hostname}:8080/campaigns/rules/${route.params.id}`, {
+fetch(`${API_URL}/campaigns/rules/${route.params.id}`, {
   method: "GET",
   headers : {
     "Authorization": `Bearer ${userStore.token}`

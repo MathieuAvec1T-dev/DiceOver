@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import router from "@/router";
+import { API_URL } from "@/api";
 import { useUserStore } from "@/stores/user";
 import { ref, reactive } from "vue";
 
@@ -30,7 +31,7 @@ async function handleSubmit() {
 
   if (Object.keys(errors.value).length === 0) {
     try {
-      await fetch(`${window.location.protocol}//${window.location.hostname}:8080/users/auth/login`, {
+      await fetch(`${API_URL}/users/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"

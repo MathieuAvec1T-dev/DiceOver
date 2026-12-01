@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import router from "@/router";
 import { useUserStore } from "@/stores/user";
+import { API_URL } from "@/api";
 import { ref, reactive } from "vue";
 
 const userStore = useUserStore();
@@ -22,7 +23,7 @@ async function handleSubmit() {
 
   if (Object.keys(errors.value).length === 0) {
     try {
-      await fetch(`${window.location.protocol}//${window.location.hostname}:8080/campaigns`, {
+      await fetch(`${API_URL}/campaigns`, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${userStore.token}`,

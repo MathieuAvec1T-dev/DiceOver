@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import router from "@/router";
 import { useUserStore } from '@/stores/user';
+import { API_URL } from "@/api";
 import { useRoute } from 'vue-router';
 
 const route = useRoute();
 const userStore = useUserStore();
 
-fetch(`${window.location.protocol}//${window.location.hostname}:8080/campaigns/join/${route.params.id}`, {
+fetch(`${API_URL}/campaigns/join/${route.params.id}`, {
   method: "POST",
   headers: {
   "Authorization": `Bearer ${userStore.token}`,

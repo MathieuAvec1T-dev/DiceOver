@@ -1,4 +1,5 @@
 import { ref } from "vue";
+import { API_URL } from "@/api";
 import { defineStore } from "pinia";
 
 export const useUserStore = defineStore("user", () => {
@@ -9,7 +10,7 @@ export const useUserStore = defineStore("user", () => {
   let ready = Promise.resolve();
 
   if (token.value) {
-    ready = fetch(`${window.location.protocol}//${window.location.hostname}:8080/users/auth/validate`, {
+    ready = fetch(`${API_URL}/users/auth/validate`, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${token.value}`,

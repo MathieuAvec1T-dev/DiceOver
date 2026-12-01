@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useUserStore } from "@/stores/user";
+import { API_URL } from "@/api";
 import { ref } from "vue";
 
 const userStore = useUserStore();
@@ -8,7 +9,7 @@ const campaigns = ref([]);
 (async () => {
   await userStore.ready;
   if (userStore.user.id) {
-    fetch(`${window.location.protocol}//${window.location.hostname}:8080/campaigns/user/${userStore.user.id}?addPrivate=true`, {
+    fetch(`${API_URL}/campaigns/user/${userStore.user.id}?addPrivate=true`, {
       method: "GET",
       headers: {
         "Authorization": `Bearer ${userStore.token}`,
@@ -23,7 +24,7 @@ const campaigns = ref([]);
 })();
 
 function activeCampaign(e) {
-  fetch(`${window.location.protocol}//${window.location.hostname}:8080/campaigns/active/${e.target.options[e.target.selectedIndex].value}`, {
+  fetch(`${API_URL}/campaigns/active/${e.target.options[e.target.selectedIndex].value}`, {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${userStore.token}`,
