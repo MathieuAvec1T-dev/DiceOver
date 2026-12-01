@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import router from "@/router";
 import { useUserStore } from "@/stores/user";
+import { API_URL } from "@/api";
 import { ref, reactive } from "vue";
 
 import SplitLayout from "@/components/layouts/SplitLayout.vue";
@@ -33,7 +34,7 @@ async function handleSubmit() {
 
   if (Object.keys(errors.value).length === 0) {
     try {
-      await fetch(`${window.location.protocol}//${window.location.hostname}:8080/users`, {
+      await fetch(`${API_URL}/users`, {
         method: "POST",
         headers: {
           "Content-Type": "Application/Json"
