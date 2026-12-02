@@ -35,7 +35,7 @@ function activeCampaign(e) {
 
 <template>
   <header class="header">
-    <RouterLink to="/" class="header__logo">DiceHall</RouterLink>
+    <RouterLink to="/" class="header__logo">DiceOver</RouterLink>
 
     <nav class="header__nav" aria-label="Navigation principale">
       <template v-if="userStore.user.username">
