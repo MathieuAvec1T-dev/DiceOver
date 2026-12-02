@@ -1,14 +1,16 @@
 import { ref } from "vue";
+import { API_URL } from "@/api";
 import { defineStore } from "pinia";
 
 export const useUserStore = defineStore("user", () => {
   const token = ref(localStorage.getItem("token") ?? null);
   const user = ref({});
+  const activeCampaign = ref({});
 
   let ready = Promise.resolve();
 
   if (token.value) {
-    ready = fetch(`${window.location.protocol}//${window.location.hostname}:8080/users/auth/validate`, {
+    ready = fetch(`${API_URL}/users/auth/validate`, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${token.value}`,
@@ -17,6 +19,8 @@ export const useUserStore = defineStore("user", () => {
       const data = await res.json();
       if (res.ok) {
         delete data.token;
+        activeCampaign.value = data.activeCampaign ?? {};
+        delete data.activeCampaign;
         user.value = data;
       } 
     });
@@ -34,6 +38,7 @@ export const useUserStore = defineStore("user", () => {
   return {
     ready,
     user,
+    activeCampaign,
     token,
     setToken
   };

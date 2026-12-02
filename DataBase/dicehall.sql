@@ -35,16 +35,19 @@ CREATE TABLE `campaign_user` (
 -- Structure de la table `character`
 CREATE TABLE `character` (
   `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `name` varchar(64) NOT NULL,
+  `firstname` varchar(64),
+  `lastname` varchar(64),
+  `nickname` varchar(64),
   `user_id` int(11) NOT NULL,
-  `campaign_id` int(11) NOT NULL
+  `campaign_id` int(11) NOT NULL,
+  `validate` boolean NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Structure de la table `character_stat`
 CREATE TABLE `character_stat` (
   `owner_id` int(11) NOT NULL,
   `stat_id` int(11) NOT NULL,
-  `value` int(11) NOT NULL
+  `value` varchar(64) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Structure de la table `item`
@@ -62,7 +65,7 @@ CREATE TABLE `item_stat` (
   `item_id` int(11) NOT NULL,
   `stat_id` int(11) NOT NULL,
   `slot` varchar(32),
-  `value` int(11) NOT NULL
+  `value` varchar(64) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Structure de la table `rule`
@@ -70,6 +73,12 @@ CREATE TABLE `rule` (
   `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(64) DEFAULT NULL,
   `description` varchar(1024) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Structure de la table `rule_stat`
+CREATE TABLE `rule_stat` (
+  `rule_id` int(11) NOT NULL,
+  `stat_id` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Structure de la table `rule_tag`
@@ -82,7 +91,11 @@ CREATE TABLE `rule_tag` (
 CREATE TABLE `stat` (
   `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(64) NOT NULL,
-  `rule_id` int(11) NOT NULL
+  `required` boolean NOT NULL,
+  `selection` varchar(1024),
+  `default_value` varchar(64),
+  `min` int(11),
+  `max` int(11)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Structure de la table `tag`
@@ -142,14 +155,15 @@ ALTER TABLE `item_stat`
   ADD PRIMARY KEY (`item_id`,`stat_id`),
   ADD KEY `item_stat_id` (`stat_id`);
 
+-- Index pour la table `rule_stat`
+ALTER TABLE `rule_stat`
+  ADD PRIMARY KEY (`rule_id`,`stat_id`),
+  ADD KEY `rule_stat_id` (`stat_id`);
+
 -- Index pour la table `rule_tag`
 ALTER TABLE `rule_tag`
   ADD PRIMARY KEY (`rule_id`,`tag_id`),
   ADD KEY `rule_tag_id` (`tag_id`);
-
--- Index pour la table `stat`
-ALTER TABLE `stat`
-  ADD KEY `stat_rule_id` (`rule_id`);
 
 -- Index pour la table `token`
 ALTER TABLE `token`
@@ -187,21 +201,22 @@ ALTER TABLE `character_stat`
 -- Contraintes pour la table `item`
 ALTER TABLE `item`
   ADD CONSTRAINT `item_campaign_id` FOREIGN KEY (`campaign_id`) REFERENCES `campaign` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `item_owner_id` FOREIGN KEY (`owner_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `item_owner_id` FOREIGN KEY (`owner_id`) REFERENCES `user` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- Contraintes pour la table `item_stat`
 ALTER TABLE `item_stat`
   ADD CONSTRAINT `item_stat_id` FOREIGN KEY (`stat_id`) REFERENCES `stat` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `stat_item_id` FOREIGN KEY (`item_id`) REFERENCES `item` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
+-- Contraintes pour la table `rule_stat`
+ALTER TABLE `rule_stat`
+  ADD CONSTRAINT `rule_stat_id` FOREIGN KEY (`stat_id`) REFERENCES `stat` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `stat_rule_id` FOREIGN KEY (`rule_id`) REFERENCES `rule` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
 -- Contraintes pour la table `rule_tag`
 ALTER TABLE `rule_tag`
   ADD CONSTRAINT `rule_tag_id` FOREIGN KEY (`tag_id`) REFERENCES `tag` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `tag_rule_id` FOREIGN KEY (`rule_id`) REFERENCES `rule` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
-
--- Contraintes pour la table `stat`
-ALTER TABLE `stat`
-  ADD CONSTRAINT `stat_rule_id` FOREIGN KEY (`rule_id`) REFERENCES `rule` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- Contraintes pour la table `token`
 ALTER TABLE `token`
@@ -209,7 +224,7 @@ ALTER TABLE `token`
 
 -- Contraintes pour la table `user`
 ALTER TABLE `user`
-  ADD CONSTRAINT `user_activecampaign_id` FOREIGN KEY (`activecampaign_id`) REFERENCES `campaign` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `user_activecampaign_id` FOREIGN KEY (`activecampaign_id`) REFERENCES `campaign` (`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 
 COMMIT;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useUserStore } from "@/stores/user";
+import { API_URL } from "@/api";
 import { ref } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 
@@ -9,7 +10,7 @@ const userStore = useUserStore();
 const campaign = ref({});
 const myRole = ref();
 
-fetch(`${window.location.protocol}//${window.location.hostname}:8080/campaigns/id/${route.params.id}`, {
+fetch(`${API_URL}/campaigns/id/${route.params.id}`, {
   method: "GET",
   headers : {
     "Authorization": `Bearer ${userStore.token}`
@@ -28,7 +29,8 @@ fetch(`${window.location.protocol}//${window.location.hostname}:8080/campaigns/i
 
 <template>
   <h1>{{ campaign.name }}</h1>
-  <button>Règles</button>
+  <span v-if="error">{{ error }}</span>
+  <RouterLink :to="`/campaign/${campaign.id}/rules`">Règles</RouterLink>
   <h3>Listes des joueurs :</h3>
   <ul>
     <li v-for="player in campaign.campaignUsers" v-bind:key="player.id">

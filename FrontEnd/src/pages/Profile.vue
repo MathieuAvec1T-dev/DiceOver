@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useUserStore } from "@/stores/user";
+import { API_URL } from "@/api";
 import { reactive, ref } from "vue";
 
 const userStore = useUserStore();
@@ -22,7 +23,7 @@ const errors = ref({});
 async function handleSubmit() {
   errors.value = {};
 
-  fetch(`${window.location.protocol}//${window.location.hostname}:8080/users/edit`, {
+  fetch(`${API_URL}/users/edit`, {
     method: "POST",
     headers: {
       "Authorization": `Bearer ${userStore.token}`,

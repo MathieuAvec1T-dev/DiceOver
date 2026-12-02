@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import router from "@/router";
 import { useUserStore } from "@/stores/user";
+import { API_URL } from "@/api";
 import { ref, reactive } from "vue";
 
 import SplitLayout from "@/components/layouts/SplitLayout.vue";
@@ -25,7 +26,7 @@ async function handleSubmit() {
 
   if (Object.keys(errors.value).length === 0) {
     try {
-      await fetch(`${window.location.protocol}//${window.location.hostname}:8080/campaigns`, {
+      await fetch(`${API_URL}/campaigns`, {
         method: "POST",
         headers: {
           "Authorization": `Bearer ${userStore.token}`,
@@ -39,7 +40,12 @@ async function handleSubmit() {
       }).then(async res => {
         const data = await res.json();
         if (res.ok) {
-          router.push("/campaigns");
+          if (!userStore.activeCampaign.id) {
+            userStore.activeCampaign = data;
+            window.location.href = "/campaigns";
+          } else {
+            router.push("/campaigns");
+          }
         } else {
           errors.value.global = data.message;
         }
