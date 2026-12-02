@@ -1,0 +1,51 @@
+.form-page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+  max-width: 540px;
+}
+
+.form-page__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+}
+
+.form-page__form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-page__submit {
+  align-self: center;
+  min-width: 210px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  label {
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+
+  input {
+    height: 50px;
+    padding-inline: 16px;
+    border: 1px solid var(--color-black);
+  }
+}
+
+.error {
+  color: var(--color-red);
+  font-size: 0.875rem;
+}

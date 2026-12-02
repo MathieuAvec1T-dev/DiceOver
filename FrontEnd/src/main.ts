@@ -3,6 +3,7 @@ import { createPinia } from 'pinia'
 
 import "@/assets/styles/reset.css";
 import "@/assets/styles/variables.css"
+import "@/assets/styles/form.css";
 
 import App from "@/App.vue";
 import router from "@/router";

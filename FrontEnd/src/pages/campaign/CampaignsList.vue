@@ -2,6 +2,9 @@
 import { useUserStore } from "@/stores/user";
 import { ref } from "vue";
 
+import SplitLayout from "@/components/layouts/SplitLayout.vue";
+import ButtonLayout from "@/components/base/ButtonLayout.vue";
+
 const userStore = useUserStore();
 
 const error = ref(null);
@@ -27,31 +30,128 @@ const campaigns = ref([]);
 })();
 </script>
 
-<script lang="ts">
-</script>
-
 <template>
-  <h1>Liste de mes campagnes</h1>
-  <span v-if="error">{{ error }}</span>
-  <ul>
-    <li v-for="campaign in campaigns" v-bind:key="campaign.id">
-      <RouterLink :to="'/campaign/' + campaign.id">
-        <div>
-          {{ campaign.name }} {{ campaign.campaignUsers.find(user => user.id == userStore.user.id).role }}
-        </div>
-        <div>
-          {{ "Nom du/des personnages du joueur" }}
-        </div>
-        <div>
-          {{ campaign.campaignUsers.length }} Joueurs
-        </div>
-      </RouterLink>
-    </li>
-    <div v-if="0 == campaigns.length">
-      Aucune campagne
+  <SplitLayout>
+    <div class="campaigns">
+      <h1>Vos campagnes</h1>
+
+      <p v-if="error" class="error">{{ error }}</p>
+
+      <ul v-if="campaigns.length" class="campaigns__list" role="list">
+        <li v-for="campaign in campaigns" :key="campaign.id" class="campaign-card">
+          <div class="campaign-card__info">
+            <RouterLink :to="`/campaign/${campaign.id}`" class="campaign-card__name">
+              {{ campaign.name }}
+            </RouterLink>
+            <span>
+              {{ campaign.campaignUsers.length }}
+              joueur{{ campaign.campaignUsers.length > 1 ? "s" : "" }}
+            </span>
+            <!-- TODO: link to the campaign rules once their page exists -->
+            <RouterLink to="" class="campaign-card__rules">Voir les règles</RouterLink>
+          </div>
+
+          <div class="campaign-card__characters">
+            <span class="campaign-card__label">Vos personnages</span>
+            <!-- TODO: characters are not returned by the API yet -->
+            <ul role="list">
+              <li>personnage 1</li>
+              <li>personnage 2</li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+      <p v-else>Aucune campagne pour le moment.</p>
+
+      <ButtonLayout to="/campaign/new" class="campaigns__create">Créer une campagne</ButtonLayout>
     </div>
-  </ul>
-  <div>
-    <RouterLink to="/campaign/new">Créer une campagne</RouterLink>
-  </div>
+  </SplitLayout>
 </template>
+
+<style scoped>
+.campaigns {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+  max-width: 540px;
+
+  h1 {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+}
+
+.campaigns__list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.campaign-card {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  background: var(--color-grey);
+  font-size: 0.875rem;
+
+  &:hover {
+    filter: brightness(0.97);
+  }
+
+  &:has(.campaign-card__name:focus-visible) {
+    outline: 2px solid var(--color-black);
+    outline-offset: 2px;
+  }
+
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.campaign-card__info,
+.campaign-card__characters {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.campaign-card__characters {
+  text-align: right;
+}
+
+.campaign-card__name,
+.campaign-card__label {
+  font-weight: 700;
+}
+
+.campaign-card__name {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.campaign-card__rules {
+  position: relative;
+  z-index: 1;
+  color: inherit;
+}
+
+.campaigns__create {
+  align-self: center;
+}
+</style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 withDefaults(defineProps<{
-	image: string;
+	image?: string;
 	imageAlt?: string; // Leave empty if the image is decorative: alt="" makes screen readers skip it.
 }>(), {
 	imageAlt: "",
@@ -11,7 +11,7 @@ withDefaults(defineProps<{
 	<div class="split">
 		<div class="split__media">
 			<!-- Keep the alt attribute even when empty: without it, screen readers read the file name aloud. -->
-			<img :src="image" :alt="imageAlt" />
+			<img v-if="image" :src="image" :alt="imageAlt" />
 		</div>
 		<div class="split__content">
 			<slot />
@@ -30,6 +30,7 @@ withDefaults(defineProps<{
   top: 0;
   align-self: start;
   height: 100dvh;
+  background: var(--color-grey);
 }
 
 .split__media img {
