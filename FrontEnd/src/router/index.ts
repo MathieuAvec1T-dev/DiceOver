@@ -17,15 +17,19 @@ const router = createRouter({
     path: "/",
     name: "guest",
     component: Guest,
-    children: [{
-      path: "/register",
-      name: "register",
-      component: Register
-    }, {
-      path: "/login",
-      name: "login",
-      component: Login
-    }]
+    children: [
+      {
+        path: "",
+        redirect: "/login"
+      }, {
+        path: "/register",
+        name: "register",
+        component: Register
+      }, {
+        path: "/login",
+        name: "login",
+        component: Login
+      }]
   }, {
     name: "auth",
     path: "/",
