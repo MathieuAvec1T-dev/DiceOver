@@ -13,5 +13,7 @@ const userStore = useUserStore();
 </script>
 
 <template>
-  <RouterView />
+  <main>
+    <RouterView />
+  </main>
 </template>

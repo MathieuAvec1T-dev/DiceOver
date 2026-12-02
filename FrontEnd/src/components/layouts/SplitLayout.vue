@@ -23,6 +23,7 @@ withDefaults(defineProps<{
 .split {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
+  margin-top: calc(-1 * var(--page-offset, 0px));
 }
 
 .split__media {
@@ -48,7 +49,7 @@ withDefaults(defineProps<{
 	padding-top: calc(var(--header-height) + 20px);
 }
 
-@media (max-width: 768px) {
+@media (--mobile) {
 	.split {
 		grid-template-columns: 1fr;
 	}

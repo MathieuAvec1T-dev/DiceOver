@@ -1,0 +1,4 @@
+/* Breakpoints shared by every component.
+   Injected into each style block by @csstools/postcss-global-data (see vite.config.ts):
+   do not import this file in main.ts. */
+@custom-media --mobile (max-width: 768px);

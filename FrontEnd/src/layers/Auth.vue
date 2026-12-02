@@ -15,5 +15,17 @@ const userStore = useUserStore();
 
 <template>
   <Header />
-  <RouterView />
+  <main class="page">
+    <RouterView />
+  </main>
 </template>
+
+<style scoped>
+.page {
+  --page-offset: var(--header-height);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: var(--page-offset);
+}
+</style>

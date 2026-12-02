@@ -77,6 +77,8 @@ function activeCampaign(e) {
   align-items: center;
   justify-content: space-between;
   height: var(--header-height);
+  background: rgb(255 255 255 / 0.5);
+backdrop-filter: blur(8px);
   padding-inline: 20px;
 }
 

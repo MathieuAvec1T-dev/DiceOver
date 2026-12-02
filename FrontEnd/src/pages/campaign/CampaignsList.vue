@@ -89,6 +89,17 @@ const campaigns = ref([]);
   gap: 16px;
   padding: 0;
   list-style: none;
+  max-height: min(600px, 60dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+@media (max-width: 768px) {
+  .campaigns__list {
+    max-height: none;
+    overflow-y: visible;
+  }
 }
 
 .campaign-card {
