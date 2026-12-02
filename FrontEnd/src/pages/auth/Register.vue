@@ -65,8 +65,8 @@ async function handleSubmit() {
 
 <template>
   <SplitLayout :image="authImage">
-    <div class="auth">
-      <div class="auth__intro">
+    <div class="form-page">
+      <div class="form-page__intro">
         <h1>Inscrivez-vous</h1>
         <p>
           Créez votre compte pour gérer vos campagnes, vos personnages, lancer vos dés et
@@ -74,7 +74,7 @@ async function handleSubmit() {
         </p>
       </div>
 
-      <form class="auth__form" novalidate @submit.prevent="handleSubmit">
+      <form class="form-page__form" novalidate @submit.prevent="handleSubmit">
         <p v-if="errors.global" class="error">{{ errors.global }}</p>
 
         <div class="field">
@@ -112,7 +112,7 @@ async function handleSubmit() {
           <span v-if="errors.password" class="error">{{ errors.password }}</span>
         </div>
 
-        <ButtonLayout type="submit" class="auth__submit">Inscription</ButtonLayout>
+        <ButtonLayout type="submit" class="form-page__submit">Inscription</ButtonLayout>
       </form>
 
       <p class="auth__divider">ou inscrivez-vous avec</p>
