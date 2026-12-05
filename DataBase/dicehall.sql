@@ -73,7 +73,7 @@ CREATE TABLE `rule` (
   `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(64) DEFAULT NULL,
   `description` varchar(1024) DEFAULT NULL,
-  `operation` varchar(256) DEFAULT NULL,
+  `operation` varchar(244) DEFAULT NULL,
   `priority` int(11) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -97,7 +97,9 @@ CREATE TABLE `stat` (
   `selection` varchar(1024),
   `default_value` varchar(64),
   `min` int(11),
-  `max` int(11)
+  `max` int(11),
+    `auto_toggleable` boolean DEFAULT true,
+    `roll` int(11)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Structure de la table `stat_checkpoint`
