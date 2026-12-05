@@ -1,12 +1,12 @@
 START TRANSACTION;
 
 --
--- Base de données : `dicehall`
+-- Base de données : `diceover`
 --
 
-DROP DATABASE IF EXISTS `dicehall`;
-CREATE DATABASE `dicehall`;
-USE `dicehall`;
+DROP DATABASE IF EXISTS `diceover`;
+CREATE DATABASE `diceover`;
+USE `diceover`;
 
 --
 -- Structures des tables
@@ -72,7 +72,9 @@ CREATE TABLE `item_stat` (
 CREATE TABLE `rule` (
   `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` varchar(64) DEFAULT NULL,
-  `description` varchar(1024) DEFAULT NULL
+  `description` varchar(1024) DEFAULT NULL,
+  `operation` varchar(256) DEFAULT NULL,
+  `priority` int(11) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Structure de la table `rule_stat`
@@ -98,10 +100,26 @@ CREATE TABLE `stat` (
   `max` int(11)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Structure de la table `stat_checkpoint`
+CREATE TABLE `stat_checkpoint` (
+   `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
+   `value` int(11) DEFAULT NULL,
+   `superior` boolean NOT NULL,
+   `to_success` boolean GENERATED ALWAYS AS (`value` IS NULL) VIRTUAL,
+   `name` varchar(64) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Structure de la table `stat_stat_checkpoint`
+CREATE TABLE `stat_stat_checkpoint` (
+    `stat_id` int(11) NOT NULL,
+    `stat_checkpoint_id` int(11) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Structure de la table `tag`
 CREATE TABLE `tag` (
   `id` int(11) NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `name` varchar(64) NOT NULL
+  `name` varchar(64) NOT NULL,
+  `type` enum('ORIGIN','STAT','AUTO','MISC')
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Structure de la table `token`
@@ -165,6 +183,11 @@ ALTER TABLE `rule_tag`
   ADD PRIMARY KEY (`rule_id`,`tag_id`),
   ADD KEY `rule_tag_id` (`tag_id`);
 
+-- Index pour la table `stat_stat_checkpoint`
+ALTER TABLE `stat_stat_checkpoint`
+  ADD PRIMARY KEY (`stat_id`,`stat_checkpoint_id`),
+  ADD KEY `stat_stat_checkpoint_id` (`stat_checkpoint_id`);
+
 -- Index pour la table `token`
 ALTER TABLE `token`
   ADD KEY `token_user_id` (`user_id`);
@@ -217,6 +240,11 @@ ALTER TABLE `rule_stat`
 ALTER TABLE `rule_tag`
   ADD CONSTRAINT `rule_tag_id` FOREIGN KEY (`tag_id`) REFERENCES `tag` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `tag_rule_id` FOREIGN KEY (`rule_id`) REFERENCES `rule` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Contraintes pour la table `stat_stat_checkpoint`
+ALTER TABLE `stat_stat_checkpoint`
+  ADD CONSTRAINT `stat_checkpoint_stat_id` FOREIGN KEY (`stat_id`) REFERENCES `stat` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `stat_stat_checkpoint_id` FOREIGN KEY (`stat_checkpoint_id`) REFERENCES `stat_checkpoint` (`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- Contraintes pour la table `token`
 ALTER TABLE `token`
