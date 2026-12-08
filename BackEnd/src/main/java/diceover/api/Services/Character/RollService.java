@@ -52,7 +52,7 @@ public class RollService {
         CharacterStatDTO.CharacterStatResponse characterStat = characterStats.stream().filter(characterStatIn -> Objects.equals(characterStatIn.campaignStat().id(), request.statID())).findFirst().orElseThrow(() -> new ResourceNotFoundException("CharacterStat", request.statID().toString()));
         int roll = ThreadLocalRandom.current().nextInt(1, characterStat.campaignStat().dice() + 1);
         checkedRules.removeIf(rule -> !rule.getOperation().trim().endsWith("_DEF_"));
-        String rolledValueType = getRolledValueSuccessName(roll, characterStatRepository.findById(new CharacterStatId(character.getId(), request.statID())).orElseThrow(()->new RuntimeException("Error with code: R1")), characterStat);
+        String rolledValueType = getRolledValueSuccessName(roll, characterStatRepository.findById(new CharacterStatId(character.getId(), request.statID())).orElseThrow(()->new RuntimeException("OWNERRORError with code: R1")), characterStat);
         characterStats = ruleService.handleRules(character, request.noAutoStatIDs(), request.statID(), rolledValueType, roll, checkedRules);
 
 

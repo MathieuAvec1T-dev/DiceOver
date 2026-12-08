@@ -18,6 +18,7 @@ import diceover.api.Repositories.Rule.TagRepository;
 import diceover.api.Repositories.User.UserRepository;
 import diceover.api.Security.Exceptions.ResourceNotFoundException;
 import diceover.api.Services.User.UserService;
+import diceover.api.Utility.Common;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
@@ -96,7 +97,7 @@ public class CampaignService {
         if(privacy){
             if(authorization==null) throw new BadCredentialsException("Invalid token for this campaign: " + "null");
             User user = userService.validate(authorization);
-            campaigns = campaignRepository.findByNameContainingAndCheckIfUserNeeded(searchParam, user.getId(), pageable).getContent();
+            campaigns = campaignRepository.findByNameContainingAndCheckIfUserNeeded(Common.escapeForLIKEQuery(searchParam), user.getId(), pageable).getContent();
         } else {
             campaigns = campaignRepository.findByNameContainingIgnoreCaseAndPrivacyFalse(searchParam, pageable).getContent();
         }

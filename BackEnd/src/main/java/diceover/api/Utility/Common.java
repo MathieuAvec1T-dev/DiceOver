@@ -24,4 +24,9 @@ public class Common {
         }
         return true;
     }
+
+    public static String escapeForLIKEQuery(String input) {
+        if (input == null) return null;
+        return input.replace("!", "!!").replace("%", "!%").replace("_", "!_");
+    }
 }

@@ -171,12 +171,12 @@ public class RuleService {
     private boolean checkRolled(List<CharacterStatDTO.CharacterStatSimplified> characterStats, String idOfStat, Integer statIDRolled, String rolledValueType, Integer rolledValue, String conditionWithParenthesis) {
         idOfStat = idOfStat.trim();
         if(!Common.isInteger(idOfStat)) throw new IllegalStateException("Wrong argument in condition: If you use 'ROLLED' the part in front must be a stat ID.");
-        if(statIDRolled == null) throw new RuntimeException("Error with code: Ro1");
+        if(statIDRolled == null) throw new RuntimeException("OWNERRORError with code: Ro1");
         if(!Objects.equals(Integer.parseInt(idOfStat), statIDRolled)) return false;
         if(conditionWithParenthesis == null || conditionWithParenthesis.isBlank()) return true;
         if(!conditionWithParenthesis.contains("(") || !conditionWithParenthesis.contains(")")) throw new IllegalStateException("Wrong argument in condition: If you use 'ROLLED' the part after must be either a StatCheckpointID OR a comparator a comma and a StatCheckpointID.");
-        if(rolledValueType == null) throw new RuntimeException("Error with code: Ro2");
-        if(rolledValue == null) throw new RuntimeException("Error with code: Ro3");
+        if(rolledValueType == null) throw new RuntimeException("OWNERRORError with code: Ro2");
+        if(rolledValue == null) throw new RuntimeException("OWNERRORError with code: Ro3");
         conditionWithParenthesis = conditionWithParenthesis.replace("(","").replace(")","");
         if(!conditionWithParenthesis.contains(",")) {
             String finalConditionWithParenthesis = conditionWithParenthesis;
@@ -191,7 +191,7 @@ public class RuleService {
             Optional<StatCheckpoint> checkpointOpt = stat.getStatCheckpoints().stream().filter(statCheckpoint-> Objects.equals(statCheckpoint.getId(), Integer.parseInt(conditionList.getLast()))).findFirst();
             if(checkpointOpt.isEmpty()) return false;
             StatCheckpoint checkpoint = checkpointOpt.get();
-            int checkpointValue = checkpoint.getValue() == null ? Integer.parseInt(characterStats.stream().filter(characterStat -> characterStat.statID().equals(statIDRolled)).findFirst().orElseThrow(()-> new RuntimeException("Error with code: Ro4")).value().trim()) : checkpoint.getValue();
+            int checkpointValue = checkpoint.getValue() == null ? Integer.parseInt(characterStats.stream().filter(characterStat -> characterStat.statID().equals(statIDRolled)).findFirst().orElseThrow(()-> new RuntimeException("OWNERRORError with code: Ro4")).value().trim()) : checkpoint.getValue();
             switch (conditionList.getFirst()) {
                 case String s when s.contains("<=") -> {return checkpoint.getName().equals(rolledValueType) || rolledValue <= checkpointValue;}
                 case String s when s.contains("<") -> {return rolledValue < checkpointValue;}
@@ -414,6 +414,10 @@ public class RuleService {
                             newValue = String.valueOf(Integer.parseInt(valueOneFromRequest.value()) * Integer.parseInt(valueTwo));
                         }
                         case "/" -> {
+                            if(Integer.parseInt(valueOneFromStat.getValue()) == 0 || Integer.parseInt(valueTwo) == 0) {
+                                newValueDef = String.valueOf(valueOneFromStat.getStat().getMin());
+                                newValue = String.valueOf(valueOneFromStat.getStat().getMin());
+                            }
                             newValueDef = String.valueOf(Integer.parseInt(valueOneFromStat.getValue()) / Integer.parseInt(valueTwo));
                             newValue = String.valueOf(Integer.parseInt(valueOneFromRequest.value()) / Integer.parseInt(valueTwo));
                         }
@@ -433,7 +437,7 @@ public class RuleService {
                         case "-" -> newValue = String.valueOf(Integer.parseInt(valueOneFromRequest.value()) - Integer.parseInt(valueTwo));
                         case "+" -> newValue = String.valueOf(Integer.parseInt(valueOneFromRequest.value()) + Integer.parseInt(valueTwo));
                         case "*" -> newValue = String.valueOf(Integer.parseInt(valueOneFromRequest.value()) * Integer.parseInt(valueTwo));
-                        case "/" -> newValue = String.valueOf(Integer.parseInt(valueOneFromRequest.value()) / Integer.parseInt(valueTwo));
+                        case "/" -> newValue = (Integer.parseInt(valueOneFromStat.getValue()) == 0 || Integer.parseInt(valueTwo) == 0) ? String.valueOf(valueOneFromStat.getStat().getMin()) : String.valueOf(Integer.parseInt(valueOneFromRequest.value()) / Integer.parseInt(valueTwo));
                         default -> throw new IllegalStateException("Wrong arguments in Result: The operator can only be one of these '+ - * / ='.");
                     }
                     if(valueOneFromStat.getStat().getMin() != null && valueOneFromStat.getStat().getMax() != null){
@@ -486,9 +490,9 @@ public class RuleService {
 
         if(campaignToRuleMap.containsKey(campaign.getId())){
             if(statIDRolled == null){
-                rules = campaignToRuleBEFOREOnlyMap.get(campaign.getId());
+                rules = new ArrayList<>(campaignToRuleBEFOREOnlyMap.get(campaign.getId()));
             } else {
-                rules = campaignToRuleMap.get(campaign.getId());
+                rules = new ArrayList<>(campaignToRuleMap.get(campaign.getId()));
             }
         } else {
             rules = new ArrayList<>(campaign.getRules().stream().filter(rule -> rule.getOperation() != null && !rule.getOperation().isBlank()).toList());

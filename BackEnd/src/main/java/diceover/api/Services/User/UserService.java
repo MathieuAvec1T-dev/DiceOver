@@ -65,7 +65,8 @@ public class UserService {
         user.setEmail(request.email());
         user.setPassword(passwordEncoder.encode(request.password()));
         user = userRepository.save(user);
-        return new UserDTO.UserAuthResponse(tokenService.createToken(user));
+        user.setToken(tokenService.createToken(user));
+        return new UserDTO.UserAuthResponse(user);
     }
 
     /**
@@ -84,9 +85,10 @@ public class UserService {
      * @return {@link UserDTO.UserAuthResponse UserAuthResponse} of the authenticated user containing the token.
      */
     public UserDTO.UserAuthResponse authUser(UserDTO.UserAuthRequest request){
-        User user = userRepository.findByEmail(request.email()).orElseThrow(() -> new UserNotFoundException(request.email()));
-        if(!passwordEncoder.matches(request.password(), user.getPassword())) throw new IllegalStateException("Incorrect password.");
-        return new UserDTO.UserAuthResponse(tokenService.updateToken(user));
+        User user = userRepository.findByEmail(request.email()).orElseThrow(() -> new IllegalStateException("Incorrect Email or Password."));
+        if(!passwordEncoder.matches(request.password(), user.getPassword())) throw new IllegalStateException("Incorrect Email or Password.");
+        user.setToken(tokenService.updateToken(user));
+        return new UserDTO.UserAuthResponse(user);
     }
 
     /**
@@ -117,9 +119,16 @@ public class UserService {
      */
     public UserDTO.UserResponse updateUser(UserDTO.UserEditRequest request, String authorization){
         User user = validate(authorization);
-        if(request.username() != null && !request.username().isEmpty()) user.setUsername(request.username());
-        if(request.email() != null && !request.email().isEmpty()) user.setEmail(request.email());
-        if(request.password() != null && !request.password().isEmpty()) user.setPassword(passwordEncoder.encode(request.password()));
+        if(request.username() != null && !request.username().equals(user.getUsername()) && !request.username().isEmpty()) user.setUsername(request.username());
+        if(request.email() != null && !request.email().equals(user.getEmail()) && !request.email().isEmpty()) {
+            if(userRepository.existsByEmail(request.email())) throw new IllegalStateException("Email already taken.");
+            user.setEmail(request.email());
+        }
+        if(request.password() != null && !request.password().isEmpty()){
+            if(request.oldPassword() == null) throw new IllegalStateException("Error with the original password.");
+            if(!passwordEncoder.matches(request.oldPassword(), user.getPassword())) throw new IllegalStateException("Error with the original password.");
+            user.setPassword(passwordEncoder.encode(request.password()));
+        }
         return new UserDTO.UserResponse(userRepository.save(user));
     }
 }

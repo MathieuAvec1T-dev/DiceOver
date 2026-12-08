@@ -28,7 +28,7 @@ public interface CampaignRepository extends JpaRepository<Campaign, Integer> {
     @Query("SELECT c FROM Campaign c JOIN c.campaignUsers cu WHERE cu.user.id = :userId AND cu.role = :role")
     List<Campaign> findByUserIdAndRole(@Param("userId") Integer userId, @Param("role") Role role);
 
-    @Query("SELECT c FROM Campaign c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) AND (c.privacy = false OR EXISTS (SELECT 1 FROM CampaignUser cu WHERE cu.campaign = c AND cu.id.user_id = :userId))")
+    @Query("SELECT c FROM Campaign c WHERE LOWER(c.name) LIKE LOWER(CONCAT('%', :name, '%')) ESCAPE '!' AND (c.privacy = false OR EXISTS (SELECT 1 FROM CampaignUser cu WHERE cu.campaign = c AND cu.id.user_id = :userId))")
     Page<Campaign> findByNameContainingAndCheckIfUserNeeded(@Param("name") String name, @Param("userId") Integer userId, Pageable pageable);
     Page<Campaign> findByNameContainingIgnoreCaseAndPrivacyFalse(String name, Pageable pageable);
 

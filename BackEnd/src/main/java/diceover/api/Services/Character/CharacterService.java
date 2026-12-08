@@ -50,8 +50,8 @@ public class CharacterService {
     public CharacterDTO.CharacterResponse findById(Integer characterID, String authorization) {
         User user = userService.validate(authorization);
         Character character = characterRepository.findById(characterID).orElseThrow(()->new ResourceNotFoundException("Character", characterID.toString()));
-        if(character.getCampaign().getCampaignUsers().stream().noneMatch(campaignUser -> Objects.equals(campaignUser.getUser().getId(), user.getId()))) throw new IllegalStateException("You are not part of the Campaign of this Character.");
-        return new CharacterDTO.CharacterResponse(character.getFirstname(), character.getLastname(), character.getNickname(), new CampaignDTO.CampaignForCharacterResponse(character.getCampaign()), ruleService.handleRules(character, new ArrayList<>(),null, null, null, new ArrayList<>()), character.getValidate());
+        if(character.getCampaign().getPrivacy() && character.getCampaign().getCampaignUsers().stream().noneMatch(campaignUser -> Objects.equals(campaignUser.getUser().getId(), user.getId()))) throw new IllegalStateException("You are not part of the private Campaign of this Character.");
+        return new CharacterDTO.CharacterResponse(character.getFirstname(), character.getLastname(), character.getNickname(), new CampaignDTO.CampaignForCharacterResponse(character.getCampaign()), !Objects.equals(character.getUser().getId(), user.getId()) ? character.getCharacterStats().stream().map(CharacterStatDTO.CharacterStatResponse::new).toList() : ruleService.handleRules(character, new ArrayList<>(),null, null, null, new ArrayList<>()), character.getValidate());
     }
 
     /**
@@ -143,6 +143,7 @@ public class CharacterService {
     public CharacterDTO.CharacterResponse edit(CharacterDTO.CharacterEditRequest request, String authorization) {
         User user = userService.validate(authorization);
         Character character = characterRepository.findById(request.id()).orElseThrow(() -> new ResourceNotFoundException("Character", request.id().toString()));
+        if(!Objects.equals(character.getUser().getId(), user.getId())) throw new IllegalStateException("You are not the character's Owner.");
         Campaign campaign = character.getCampaign();
         if(campaign.getCampaignUsers().stream().noneMatch(campaignUser -> Objects.equals(campaignUser.getId().getCampaign_id(), campaign.getId()) && Objects.equals(campaignUser.getUser().getId(), user.getId()))) throw new IllegalStateException("You are not part of the Campaign.");
         if(campaign.getCampaignUsers().stream().noneMatch(campaignUser -> Objects.equals(campaignUser.getId().getCampaign_id(), campaign.getId()) && Objects.equals(campaignUser.getUser().getId(), request.userID()))) throw new IllegalStateException("The selected User is not part of the Campaign.");

@@ -12,8 +12,12 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HexFormat;
 
 @Service
 public class TokenService {
@@ -33,40 +37,46 @@ public class TokenService {
      * @return the {@link User} corresponding to the {@link Token}.
      */
     public User findUserByToken(String tokenValue){
-        return tokenRepository.findByValue(tokenValue).orElseThrow(()-> new BadCredentialsException("Invalid token: " + tokenValue)).getUser();
+        return tokenRepository.findByValue(hashSHA256(tokenValue)).orElseThrow(()-> new BadCredentialsException("Invalid token.")).getUser();
     }
 
     /**
      * Create a {@link Token} for a {@link User}.
      * @param user {@link User} needing the creation.
-     * @return the Updated {@link User} with its new {@link Token}.
+     * @return the updated {@link Token}.
      */
-    public User createToken(User user){
+    public Token createToken(User user){
         if(tokenRepository.findByUser(user).isPresent()) return updateToken(user);
         String jwtValue = newTokenValue(user);
         Token token = new Token();
         token.setUser(user);
-        token.setValue(jwtValue);
+        token.setValue(hashSHA256(jwtValue));
         user.setToken(token);
         userRepository.save(user);
-        return user;
+        Token tokenToSend = new Token();
+        tokenToSend.setUser(user);
+        tokenToSend.setValue(jwtValue);
+        return tokenToSend;
     }
 
     /**
      * Update the {@link Token} of a {@link User}.
      * @param user {@link User} needing the update.
-     * @return the Updated {@link User} with its new {@link Token}.
+     * @return the Updated {@link Token}.
      */
-    public User updateToken(User user) {
+    public Token updateToken(User user) {
         if(tokenRepository.findByUser(user).isEmpty()) return createToken(user);
         String jwtValue = newTokenValue(user);
         tokenRepository.delete(tokenRepository.findByUser(user).get());
         Token token = new Token();
-        token.setValue(jwtValue);
+        token.setValue(hashSHA256(jwtValue));
         token.setUser(user);
         user.setToken(token);
         userRepository.save(user);
-        return user;
+        Token tokenToSend = new Token();
+        tokenToSend.setUser(user);
+        tokenToSend.setValue(jwtValue);
+        return tokenToSend;
     }
 
     /**
@@ -78,5 +88,17 @@ public class TokenService {
         Instant now = Instant.now();
         JwtClaimsSet claimsSet = JwtClaimsSet.builder().issuer("DiceHall").subject(String.valueOf(user.getId())).issuedAt(now).expiresAt(now.plus(365, ChronoUnit.DAYS)).build();
         return jwtEncoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claimsSet)).getTokenValue();
+    }
+
+    private String hashSHA256(String stringToHash) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(stringToHash.getBytes(StandardCharsets.UTF_8))); // lowercase hex
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException("OWNERRORError with code: T1");
+        }
+    }
+
+    private boolean matchesSHA256(String stringToTest, String hashed) {
+        return hashSHA256(stringToTest).equalsIgnoreCase(hashed);
     }
 }
