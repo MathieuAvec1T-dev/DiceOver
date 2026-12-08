@@ -28,7 +28,7 @@ fetch(`${API_URL}/campaigns/rules/${route.params.id}`, {
 <template>
     <span v-if="error">{{ error }}</span>
     <ul>
-        <li v-for="rule in userStore.activeCampaign.value" v-bind:key="rule.id">
+        <li v-for="rule in rules" v-bind:key="rule.id">
             <b>{{ rule.name }}</b>
             <p>{{ rule.description }}</p>
             <ul>

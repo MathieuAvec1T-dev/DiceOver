@@ -49,7 +49,7 @@ const campaigns = ref([]);
               joueur{{ campaign.campaignUsers.length > 1 ? "s" : "" }}
             </span>
             <!-- TODO: link to the campaign rules once their page exists -->
-            <RouterLink to="" class="campaign-card__rules">Voir les règles</RouterLink>
+            <RouterLink :to="`/campaign/${campaign.id}/rules`" class="campaign-card__rules">Voir les règles</RouterLink>
           </div>
 
           <div class="campaign-card__characters">
