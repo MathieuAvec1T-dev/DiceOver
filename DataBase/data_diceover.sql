@@ -35,6 +35,6 @@ INSERT INTO `stat` VALUES (1,'PV',0,NULL,'50',0,80,0,NULL),(2,'PV max',0,NULL,'5
 INSERT INTO `tag` VALUES (1,'One For Roll', 'ORIGIN'),(2,'Stat', 'STAT'),(3,'Automatisme', 'AUTO'),(4,'TestTag', 'MISC');
 INSERT INTO `user` VALUES (1,'testmail@gmail.com','TestPseudo','$2a$10$l.8siKTZbbz8NT94UUCTduCHp/ra.ZnfWrll33.zzUzPq5kWD/MOO',NULL);
 SET FOREIGN_KEY_CHECKS=1;
---User pwd = admin123
+--User pwd = bestpassword
 
 COMMIT;
